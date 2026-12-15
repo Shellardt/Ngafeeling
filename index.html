@@ -295,82 +295,29 @@ body {
 @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
 
 /* ====== SLIDER REKOMENDASI ====== */
-.cafe-slider-wrapper {
-  position: relative;
-  overflow: hidden;
-  border-radius: 16px;
-  background: #f8fafc;
-}
-
-.cafe-slider {
-  display: flex;
-  transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
-  user-select: none;
-  touch-action: pan-y;
-  gap: 0; 
-}
-
-.cafe-slider.dragging {
-  transition: none;
-}
-
-.cafe-slide {
-  min-width: 100%;
-  width: 100%;
-  flex-shrink: 0;
-  padding: 0 4px; 
-  box-sizing: border-box;
-}
-
-.cafe-slide .card {
-  height: 100%;
-  margin: 0 auto;
-  width: 100%;
-  max-width: 100%;
-  border-radius: 16px;
-  box-sizing: border-box;
-}
-
-.cafe-slide .cafe-image {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  border-radius: 16px 16px 0 0;
-}
-
+.cafe-slider-wrapper { position: relative; overflow: hidden; border-radius: 16px; background: #f8fafc; }
+.cafe-slider { display: flex; transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1); user-select: none; touch-action: pan-y; gap: 0; }
+.cafe-slider.dragging { transition: none; }
+.cafe-slide { min-width: 100%; width: 100%; flex-shrink: 0; padding: 0 4px; box-sizing: border-box; }
+.cafe-slide .card { height: 100%; margin: 0 auto; width: 100%; max-width: 100%; border-radius: 16px; box-sizing: border-box; }
+.cafe-slide .cafe-image { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px 16px 0 0; }
 .slider-btn {
-  position: absolute;
-  top: 35%;
-  transform: translateY(-50%);
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #fff;
-  border: 2px solid var(--primary-blue);
-  color: var(--primary-blue);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 10;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.15);
-  transition: all 0.2s;
-  font-size: 1rem;
+  position: absolute; top: 35%; transform: translateY(-50%);
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #fff; border: 2px solid var(--primary-blue);
+  color: var(--primary-blue); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; z-index: 10; box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+  transition: all 0.2s; font-size: 1rem;
 }
 .slider-btn.prev { left: 8px; }
 .slider-btn.next { right: 8px; }
 .slider-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-
 .slider-dots { display: flex; justify-content: center; gap: 0.35rem; margin-top: 0.8rem; flex-wrap: wrap; }
 .slider-dot { width: 7px; height: 7px; border-radius: 50%; background: #cbd5e1; cursor: pointer; transition: all 0.2s; }
 .slider-dot.active { background: var(--primary-blue); width: 20px; border-radius: 4px; }
-
 .slider-counter { text-align: center; font-size: 0.78rem; color: #64748b; margin-top: 0.4rem; font-weight: 500; }
 .slider-counter strong { color: var(--primary-blue); }
-
-#quickResultGrid {
-  padding: 0 2px;
-}
+#quickResultGrid { padding: 0 2px; }
 
 /* ====== ADMIN ====== */
 .admin-header {
@@ -789,6 +736,35 @@ body {
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Firebase SDK & Config -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import {
+    getFirestore, doc, getDoc, setDoc, updateDoc,
+    collection, getDocs, deleteDoc, onSnapshot
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCp41UiNevBXdNPg0zCkp_0be2fYCA5hg",
+    authDomain: "ngafeeling-affbc.firebaseapp.com",
+    projectId: "ngafeeling-affbc",
+    storageBucket: "ngafeeling-affbc.firebasestorage.app",
+    messagingSenderId: "992722458522",
+    appId: "1:992722458522:web:3e073d0e5354f2c2dacc23",
+    measurementId: "G-PVCQFWT38L"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // Ekspos ke global window agar script utama bisa pakai
+  window.FB = { db, doc, getDoc, setDoc, updateDoc, collection, getDocs, deleteDoc, onSnapshot };
+
+  // Setelah FB siap, jalankan script utama
+  window.dispatchEvent(new Event('firebase-ready'));
+</script>
+
 <script>
 /* ============================== KONFIG ============================== */
 const CONFIG = { whatsappNumber: '6287705339063', scrollOffset: 70 };
@@ -821,14 +797,7 @@ const DEFAULT_USERS = [
 ];
 
 const STORAGE_KEYS = {
-  users: 'ngafeeling_users',
-  session: 'ngafeeling_session',
-  favorites: (email) => `ngafeeling_favorites_${email}`,
-  history:   (email) => `ngafeeling_history_${email}`,
-  stats:     (email) => `ngafeeling_stats_${email}`,
-  unlocked:  (email) => `ngafeeling_unlocked_${email}`,
-  survey:    (email) => `ngafeeling_survey_${email}`,
-  reservations: (email) => `ngafeeling_reservations_${email}`
+  session: 'ngafeeling_session'
 };
 
 /* ============================== HELPER GAMBAR ============================== */
@@ -893,12 +862,13 @@ const state = {
 };
 
 let sliderState = { current: 0, total: 0, startX: 0, isDragging: false };
+let adminUnsub = null;
 
 /* ============================== UTIL ============================== */
 const $  = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const findCafe = id => CAFES.find(c => c.id === Number(id));
-const isCafeLocked = id => !state.isUnlocked; // Semua cafe terkunci jika belum unlock
+const isCafeLocked = id => !state.isUnlocked;
 const escapeHtml = str => String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
 function scrollToEl(el, offset = CONFIG.scrollOffset) {
@@ -920,78 +890,134 @@ function resetState() {
   sliderState = { current: 0, total: 0, startX: 0, isDragging: false };
 }
 
-/* ============================== STORAGE ============================== */
+/* ============================== STORAGE (FIRESTORE) ============================== */
+let FB = null;
+async function initFB() {
+  if (window.FB) { FB = window.FB; return; }
+  await new Promise(resolve => {
+    window.addEventListener('firebase-ready', () => { FB = window.FB; resolve(); }, { once: true });
+  });
+}
+
 const storage = {
-  loadUsers() {
-    try {
-      let raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || '[]');
-      
-      // Pastikan admin selalu ada
-      if (!raw.some(u => u.email === ADMIN_ACCOUNT.email)) {
-        raw.push({ name: ADMIN_ACCOUNT.name, email: ADMIN_ACCOUNT.email, password: ADMIN_ACCOUNT.password, role: 'admin' });
-      }
+  async loadUsers() {
+    const snap = await FB.getDocs(FB.collection(FB.db, 'users'));
+    const users = [];
+    snap.forEach(d => users.push({ ...d.data(), email: d.id }));
 
-      // Suntikkan default users jika belum ada
-      DEFAULT_USERS.forEach(du => {
-        if (!raw.some(u => u.email === du.email)) {
-          raw.push({ ...du, role: 'user' });
-        }
+    if (!users.some(u => u.email === ADMIN_ACCOUNT.email)) {
+      await FB.setDoc(FB.doc(FB.db, 'users', ADMIN_ACCOUNT.email), {
+        name: ADMIN_ACCOUNT.name, email: ADMIN_ACCOUNT.email,
+        password: ADMIN_ACCOUNT.password, role: 'admin'
       });
-
-      localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(raw));
-      return raw;
-    } catch { return []; }
+      users.push({ ...ADMIN_ACCOUNT, role: 'admin' });
+    }
+    for (const du of DEFAULT_USERS) {
+      if (!users.some(u => u.email.toLowerCase() === du.email.toLowerCase())) {
+        await FB.setDoc(FB.doc(FB.db, 'users', du.email), {
+          name: du.name, email: du.email, password: du.password, role: 'user'
+        });
+        users.push({ ...du, role: 'user' });
+      }
+    }
+    return users;
   },
-  saveUsers(users) { localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users)); },
+
+  async saveUsers(users) {
+    for (const u of users) {
+      await FB.setDoc(FB.doc(FB.db, 'users', u.email), u, { merge: true });
+    }
+  },
 
   loadSession() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || 'null'); } catch { return null; } },
   saveSession(user) { localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(user)); },
   clearSession() { localStorage.removeItem(STORAGE_KEYS.session); },
 
-  _key(type) {
+  _userRef() {
     const email = state.user?.email || 'guest';
-    return STORAGE_KEYS[type](email);
+    return FB.doc(FB.db, 'users', email);
   },
 
-  loadFavorites() { try { const r = localStorage.getItem(this._key('favorites')); state.favorites = r ? JSON.parse(r) : []; } catch { state.favorites = []; } },
-  saveFavorites() { localStorage.setItem(this._key('favorites'), JSON.stringify(state.favorites)); },
-
-  loadHistory() { try { const r = localStorage.getItem(this._key('history')); state.history = r ? JSON.parse(r) : []; } catch { state.history = []; } },
-  saveHistory() { localStorage.setItem(this._key('history'), JSON.stringify(state.history.slice(0, 10))); },
-
-  loadReservations() { try { const r = localStorage.getItem(this._key('reservations')); state.reservations = r ? JSON.parse(r) : []; } catch { state.reservations = []; } },
-  saveReservations() { localStorage.setItem(this._key('reservations'), JSON.stringify(state.reservations.slice(0, 15))); },
-
-  loadStats() { try { const r = localStorage.getItem(this._key('stats')); state.stats = r ? JSON.parse(r) : { pencarian: 0, dilihat: 0, chat: 0 }; } catch { state.stats = { pencarian: 0, dilihat: 0, chat: 0 }; } },
-  saveStats() { localStorage.setItem(this._key('stats'), JSON.stringify(state.stats)); },
-
-  loadUnlocked() { return localStorage.getItem(this._key('unlocked')) === 'true'; },
-  saveUnlocked() { localStorage.setItem(this._key('unlocked'), 'true'); },
-
-  loadSurvey() { try { const r = localStorage.getItem(this._key('survey')); return r ? JSON.parse(r) : null; } catch { return null; } },
-  saveSurvey(data) { localStorage.setItem(this._key('survey'), JSON.stringify(data)); },
-
-  resetAll() {
-    ['favorites', 'history', 'reservations', 'stats', 'unlocked', 'survey'].forEach(type => {
-      localStorage.removeItem(this._key(type));
-    });
+  async _getUserDoc() {
+    const snap = await FB.getDoc(this._userRef());
+    return snap.exists() ? snap.data() : {};
   },
 
-  getUserData(email) {
+  async loadFavorites() {
+    const d = await this._getUserDoc();
+    state.favorites = Array.isArray(d.favorites) ? d.favorites : [];
+  },
+  async saveFavorites() {
+    await FB.setDoc(this._userRef(), { favorites: state.favorites }, { merge: true });
+  },
+
+  async loadHistory() {
+    const d = await this._getUserDoc();
+    state.history = Array.isArray(d.history) ? d.history : [];
+  },
+  async saveHistory() {
+    await FB.setDoc(this._userRef(), { history: state.history.slice(0, 20) }, { merge: true });
+  },
+
+  async loadReservations() {
+    const d = await this._getUserDoc();
+    state.reservations = Array.isArray(d.reservations) ? d.reservations : [];
+  },
+  async saveReservations() {
+    await FB.setDoc(this._userRef(), { reservations: state.reservations.slice(0, 20) }, { merge: true });
+  },
+
+  async loadStats() {
+    const d = await this._getUserDoc();
+    state.stats = d.stats || { pencarian: 0, dilihat: 0, chat: 0 };
+  },
+  async saveStats() {
+    await FB.setDoc(this._userRef(), { stats: state.stats }, { merge: true });
+  },
+
+  async loadUnlocked() {
+    const d = await this._getUserDoc();
+    return d.unlocked === true;
+  },
+  async saveUnlocked() {
+    await FB.setDoc(this._userRef(), { unlocked: true }, { merge: true });
+  },
+
+  async loadSurvey() {
+    const d = await this._getUserDoc();
+    return d.survey || null;
+  },
+  async saveSurvey(data) {
+    await FB.setDoc(this._userRef(), { survey: data }, { merge: true });
+  },
+
+  async resetAll() {
+    await FB.setDoc(this._userRef(), {
+      favorites: [], history: [], reservations: [],
+      stats: { pencarian: 0, dilihat: 0, chat: 0 },
+      unlocked: false, survey: null
+    }, { merge: true });
+  },
+
+  async getUserData(email) {
+    const snap = await FB.getDoc(FB.doc(FB.db, 'users', email));
+    const d = snap.exists() ? snap.data() : {};
     return {
-      favorites: JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites(email)) || '[]'),
-      history: JSON.parse(localStorage.getItem(STORAGE_KEYS.history(email)) || '[]'),
-      reservations: JSON.parse(localStorage.getItem(STORAGE_KEYS.reservations(email)) || '[]'),
-      stats: JSON.parse(localStorage.getItem(STORAGE_KEYS.stats(email)) || '{"pencarian":0,"dilihat":0,"chat":0}'),
-      unlocked: localStorage.getItem(STORAGE_KEYS.unlocked(email)) === 'true',
-      survey: JSON.parse(localStorage.getItem(STORAGE_KEYS.survey(email)) || 'null')
+      favorites: Array.isArray(d.favorites) ? d.favorites : [],
+      history: Array.isArray(d.history) ? d.history : [],
+      reservations: Array.isArray(d.reservations) ? d.reservations : [],
+      stats: d.stats || { pencarian: 0, dilihat: 0, chat: 0 },
+      unlocked: d.unlocked === true,
+      survey: d.survey || null
     };
   },
 
-  deleteUserData(email) {
-    ['favorites', 'history', 'reservations', 'stats', 'unlocked', 'survey'].forEach(type => {
-      localStorage.removeItem(STORAGE_KEYS[type](email));
-    });
+  async deleteUserData(email) {
+    await FB.setDoc(FB.doc(FB.db, 'users', email), {
+      favorites: [], history: [], reservations: [],
+      stats: { pencarian: 0, dilihat: 0, chat: 0 },
+      unlocked: false, survey: null
+    }, { merge: true });
   }
 };
 
@@ -1002,32 +1028,40 @@ function showAuthAlert(msg, type = 'error') {
   setTimeout(() => { $('#authAlert').innerHTML = ''; }, 4000);
 }
 
-function handleLogin(e) {
+async function handleLogin(e) {
   e.preventDefault();
   const email = $('#loginEmail').value.trim().toLowerCase();
   const password = $('#loginPassword').value;
-  const users = storage.loadUsers();
 
-  const user = users.find(u => u.email.toLowerCase() === email && u.password === password);
-  if (!user) return showAuthAlert('Email atau password salah.');
+  try {
+    await storage.loadUsers();
 
-  resetState();
-  state.user = { name: user.name, email: user.email };
+    const snap = await FB.getDoc(FB.doc(FB.db, 'users', email));
+    if (!snap.exists()) return showAuthAlert('Email atau password salah.');
+    const user = { ...snap.data(), email: snap.id };
+    if (user.password !== password) return showAuthAlert('Email atau password salah.');
 
-  if (user.role === 'admin' || email === ADMIN_ACCOUNT.email) {
-    state.isAdmin = true;
-    storage.saveSession({ name: user.name, email: user.email, role: 'admin' });
-    enterAdmin();
-  } else {
-    state.isAdmin = false;
-    storage.saveSession({ name: user.name, email: user.email });
-    enterApp();
+    resetState();
+    state.user = { name: user.name, email: user.email, role: user.role || 'user' };
+
+    if (user.role === 'admin' || email === ADMIN_ACCOUNT.email.toLowerCase()) {
+      state.isAdmin = true;
+      storage.saveSession({ name: user.name, email: user.email, role: 'admin' });
+      enterAdmin();
+    } else {
+      state.isAdmin = false;
+      storage.saveSession({ name: user.name, email: user.email, role: 'user' });
+      await enterApp();
+    }
+  } catch (err) {
+    console.error(err);
+    showAuthAlert('Gagal terhubung ke server. Cek koneksi internet.');
   }
 }
 
 function handleLogout() {
   if (!confirm('Yakin ingin logout?')) return;
-
+  if (adminUnsub) { adminUnsub(); adminUnsub = null; }
   storage.clearSession();
   resetState();
   state.user = null;
@@ -1047,7 +1081,6 @@ function handleLogout() {
   $('#facilityOptions').innerHTML = '';
 
   showAppShell(false);
-  showAdminShell(false);
   switchPage('app-login');
   $('#formLogin').reset();
 }
@@ -1056,18 +1089,23 @@ function showAppShell(show) {
   $('#navbarTop').style.display = show ? '' : 'none';
   $('#bottomNav').style.display = show ? '' : 'none';
 }
-function showAdminShell(show) {}
 
-function enterApp() {
+async function enterApp() {
   const currentUser = state.user;
   resetState();
   state.user = currentUser;
 
-  storage.loadFavorites();
-  storage.loadHistory();
-  storage.loadReservations();
-  storage.loadStats();
-  state.isUnlocked = storage.loadUnlocked();
+  try {
+    await Promise.all([
+      storage.loadFavorites(),
+      storage.loadHistory(),
+      storage.loadReservations(),
+      storage.loadStats()
+    ]);
+    state.isUnlocked = await storage.loadUnlocked();
+  } catch (err) {
+    console.error('Load user data gagal:', err);
+  }
 
   const initial = state.user.name.charAt(0).toUpperCase();
   $('#navAvatar').textContent = initial;
@@ -1095,6 +1133,11 @@ function enterAdmin() {
   showAppShell(false);
   switchPage('admin');
   renderAdmin();
+
+  if (adminUnsub) adminUnsub();
+  adminUnsub = FB.onSnapshot(FB.collection(FB.db, 'users'), () => {
+    if (state.currentPage === 'admin') renderAdmin();
+  });
 }
 
 /* ============================== NAVIGASI ============================== */
@@ -1116,23 +1159,18 @@ function switchPage(page) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-/* ============================== HOME (USER) ============================== */
+/* ============================== HOME ============================== */
 function shortcutMoodHTML(group) {
-  const statusText = state.isUnlocked 
-    ? `${group.cafeIds.length} cafe tersedia` 
-    : `🔒 Kuis untuk buka`;
+  const statusText = state.isUnlocked ? `${group.cafeIds.length} cafe tersedia` : `🔒 Kuis untuk buka`;
   return `
     <div class="col-6">
       <div class="mood-option" data-shortcut-mood="${group.mood}">
         <i class="bi bi-${group.icon}" style="color:${group.color};"></i>
         <h6 style="color:${group.color};">${group.mood}</h6>
         <p>${group.desc}</p>
-        <p class="mt-1 mb-0" style="color:${group.color};font-weight:600;font-size:0.68rem;">
-          ${statusText}
-        </p>
+        <p class="mt-1 mb-0" style="color:${group.color};font-weight:600;font-size:0.68rem;">${statusText}</p>
       </div>
-    </div>
-  `;
+    </div>`;
 }
 function renderShortcutMood() {
   const el = $('#shortcutMood');
@@ -1154,8 +1192,7 @@ function quickCafeHTML(cafe, idx) {
           <p class="small mb-0">${escapeHtml(cafe.desc)}</p>
         </div>
         <div class="lock-label">🔒 Tap untuk buka kuis</div>
-      </div>
-    `;
+      </div>`;
   }
 
   return `
@@ -1164,8 +1201,7 @@ function quickCafeHTML(cafe, idx) {
       <div class="card-body">
         <div class="d-flex justify-content-between align-items-start mb-1 gap-2">
           <h6 class="card-title mb-0">${idx+1}. ${escapeHtml(cafe.name)}</h6>
-          <i class="bi bi-heart${isFav?'-fill':''} favorite-icon ${isFav?'favorited':''}"
-             data-favorite-id="${cafe.id}" role="button"></i>
+          <i class="bi bi-heart${isFav?'-fill':''} favorite-icon ${isFav?'favorited':''}" data-favorite-id="${cafe.id}" role="button"></i>
         </div>
         <p class="text-secondary small mb-1" style="font-size:0.75rem;"><i class="bi bi-geo-alt me-1"></i>${cafe.location} · ${cafe.mood}</p>
         <p class="text-secondary small mb-2" style="font-size:0.75rem;"><i class="bi bi-star-fill text-warning me-1"></i>${cafe.rating} · <i class="bi bi-clock ms-1 me-1"></i>${cafe.jamBuka}</p>
@@ -1175,55 +1211,41 @@ function quickCafeHTML(cafe, idx) {
           <button class="btn btn-sm btn-outline-primary flex-fill" data-cafe-id="${cafe.id}" data-source="home">Detail</button>
         </div>
       </div>
-    </div>
-  `;
+    </div>`;
 }
 
-function showQuickResult(mood) {
+async function showQuickResult(mood) {
   const group = MOOD_GROUPS.find(g => g.mood === mood);
   if (!group) return;
   state.currentMoodQuick = mood;
 
+  // Log aktivitas quick mood ke Firestore
+  state.stats.pencarian++;
+  state.history.unshift({ type:'quick', mood, location:null, facilities:[], time:new Date().toISOString() });
+  try { await storage.saveStats(); await storage.saveHistory(); } catch (e) { console.error(e); }
+
   const cafes = group.cafeIds.map(findCafe).filter(Boolean);
-  const unlockedCount = state.isUnlocked ? cafes.length : 0;
-  const lockedCount = cafes.length - unlockedCount;
+  const lockedCount = state.isUnlocked ? 0 : cafes.length;
 
   $('#quickResultTitle').innerHTML = `<i class="bi bi-${group.icon} me-1" style="color:${group.color};"></i>${group.mood}`;
+  $('#quickResultSubtitle').textContent = state.isUnlocked
+    ? `${cafes.length} cafe tersedia untuk mood "${group.mood}".`
+    : `🔒 ${lockedCount} cafe terkunci. Isi kuis untuk membuka.`;
 
-  if (state.isUnlocked) {
-    $('#quickResultSubtitle').textContent = `${cafes.length} cafe tersedia untuk mood "${group.mood}".`;
-  } else {
-    $('#quickResultSubtitle').textContent = `🔒 ${lockedCount} cafe terkunci. Isi kuis untuk membuka.`;
-  }
+  const slides = cafes.map((cafe, idx) => `<div class="cafe-slide" data-slide-index="${idx}">${quickCafeHTML(cafe, idx)}</div>`).join('');
+  const dots = cafes.map((_, idx) => `<div class="slider-dot ${idx === 0 ? 'active' : ''}" data-slide-to="${idx}"></div>`).join('');
 
-  const slides = cafes.map((cafe, idx) => `
-    <div class="cafe-slide" data-slide-index="${idx}">
-      ${quickCafeHTML(cafe, idx)}
-    </div>
-  `).join('');
-
-  const dots = cafes.map((_, idx) => 
-    `<div class="slider-dot ${idx === 0 ? 'active' : ''}" data-slide-to="${idx}"></div>`
-  ).join('');
-
-  let html = `
+  $('#quickResultGrid').innerHTML = `
     <div class="cafe-slider-wrapper">
       <button class="slider-btn prev" data-slide-prev disabled><i class="bi bi-chevron-left"></i></button>
-      <div class="cafe-slider" id="cafeSlider">
-        ${slides}
-      </div>
+      <div class="cafe-slider" id="cafeSlider">${slides}</div>
       <button class="slider-btn next" data-slide-next><i class="bi bi-chevron-right"></i></button>
     </div>
-    <div class="slider-counter">
-      <strong id="sliderCurrent">1</strong> / <span id="sliderTotal">${cafes.length}</span>
-    </div>
-    <div class="slider-dots">${dots}</div>
-  `;
+    <div class="slider-counter"><strong id="sliderCurrent">1</strong> / <span id="sliderTotal">${cafes.length}</span></div>
+    <div class="slider-dots">${dots}</div>`;
 
-  $('#quickResultGrid').innerHTML = html;
   $('#quickResult').classList.remove('d-none');
   $('#cafeDetailHome').innerHTML = '';
-
   initSlider();
   scrollToEl($('#quickResult'));
 }
@@ -1238,11 +1260,9 @@ function closeQuickResult() {
 function initSlider() {
   const slider = $('#cafeSlider');
   if (!slider) return;
-
   const slides = slider.querySelectorAll('.cafe-slide');
   sliderState.current = 0;
   sliderState.total = slides.length;
-
   updateSliderUI();
 
   $$('[data-slide-prev]').forEach(btn => btn.onclick = () => moveSlider(-1));
@@ -1257,23 +1277,16 @@ function initSlider() {
 function updateSliderUI() {
   const slider = $('#cafeSlider');
   if (!slider) return;
-  
-  const width = slider.parentElement.offsetWidth; 
+  const width = slider.parentElement.offsetWidth;
   slider.style.transform = `translateX(-${sliderState.current * width}px)`;
-
   const curr = $('#sliderCurrent');
   if (curr) curr.textContent = sliderState.current + 1;
-
-  $$('.slider-dot').forEach((dot, idx) => {
-    dot.classList.toggle('active', idx === sliderState.current);
-  });
-
+  $$('.slider-dot').forEach((dot, idx) => dot.classList.toggle('active', idx === sliderState.current));
   const prevBtn = $('[data-slide-prev]');
   const nextBtn = $('[data-slide-next]');
   if (prevBtn) prevBtn.disabled = sliderState.current === 0;
   if (nextBtn) nextBtn.disabled = sliderState.current === sliderState.total - 1;
 }
-
 function moveSlider(dir) {
   const next = sliderState.current + dir;
   if (next < 0 || next >= sliderState.total) return;
@@ -1285,16 +1298,11 @@ function goToSlide(idx) {
   sliderState.current = idx;
   updateSliderUI();
 }
-
 function sliderTouchStart(e) { sliderState.startX = e.touches[0].clientX; }
 function sliderTouchEnd(e) {
-  const endX = e.changedTouches[0].clientX;
-  const diff = endX - sliderState.startX;
-  if (Math.abs(diff) > 50) {
-    if (diff < 0) moveSlider(1); else moveSlider(-1);
-  }
+  const diff = e.changedTouches[0].clientX - sliderState.startX;
+  if (Math.abs(diff) > 50) moveSlider(diff < 0 ? 1 : -1);
 }
-
 function sliderMouseDown(e) {
   if (e.target.closest('.slider-btn, .slider-dot, button, a, .favorite-icon')) return;
   sliderState.isDragging = true;
@@ -1305,7 +1313,7 @@ document.addEventListener('mousemove', (e) => {
   if (!sliderState.isDragging) return;
   const diff = e.clientX - sliderState.startX;
   if (Math.abs(diff) > 80) {
-    if (diff < 0) moveSlider(1); else moveSlider(-1);
+    moveSlider(diff < 0 ? 1 : -1);
     sliderState.startX = e.clientX;
   }
 });
@@ -1323,17 +1331,16 @@ window.addEventListener('resize', () => {
 });
 
 /* ============================== DETAIL ============================== */
-function renderCafeDetail(cafeId, source) {
+async function renderCafeDetail(cafeId, source) {
   const cafe = findCafe(cafeId);
   if (!cafe) return;
   if (isCafeLocked(cafe.id)) { openSurveyModal(); return; }
 
   state.stats.dilihat++;
-  storage.saveStats();
+  try { await storage.saveStats(); } catch (e) { console.error(e); }
 
   const isFav = state.favorites.includes(cafe.id);
   const heroImg = cafeImage(cafe, 800, 450);
-
   const menuItems = cafe.menu.map(m => `<li class="col-6 mb-1" style="font-size:0.78rem;"><i class="bi bi-check-circle-fill me-1" style="color:${cafe.color};"></i>${escapeHtml(m)}</li>`).join('');
   const facBadges = cafe.facilities.map(f => {
     const fas = FASILITAS.find(x => x.id === f);
@@ -1365,7 +1372,6 @@ function renderCafeDetail(cafeId, source) {
         <div>${facBadges || '<span class="text-secondary small">Belum ada info fasilitas.</span>'}</div>
         <h6 class="mt-3 mb-1" style="font-size:0.85rem;">Menu Andalan</h6>
         <ul class="list-unstyled row mb-3 gx-2">${menuItems}</ul>
-        
         <div class="d-flex flex-column gap-2 mt-3">
           <button class="btn btn-primary w-100" data-order-id="${cafe.id}"><i class="bi bi-whatsapp me-1"></i>Pesan via Cafe (${escapeHtml(cafe.contact)})</button>
           <button class="btn btn-outline-primary w-100" data-order-admin-id="${cafe.id}"><i class="bi bi-headset me-1"></i>Reservasi via Admin Ngafeeling</button>
@@ -1375,8 +1381,7 @@ function renderCafeDetail(cafeId, source) {
           </div>
         </div>
       </div>
-    </div>
-  `;
+    </div>`;
   scrollToEl(target);
 }
 
@@ -1406,9 +1411,7 @@ function renderWizard() {
 /* ============================== HASIL ============================== */
 function getRecommendations() {
   const { mood, location, facilities } = state.filter;
-  const pool = CAFES;
-
-  return pool.map(cafe => {
+  return CAFES.map(cafe => {
     let score = 0;
     if (cafe.mood === mood) score += 60;
     if (location && cafe.location === location) score += 25;
@@ -1422,7 +1425,6 @@ function getRecommendations() {
 
 function hasilCardHTML(cafe, idx) {
   const isFav = state.favorites.includes(cafe.id);
-  const matchColor = cafe.score >= 90 ? '#10b981' : cafe.score >= 70 ? '#3b82f6' : '#f59e0b';
   const img = cafeImage(cafe, 600, 375);
   const locked = isCafeLocked(cafe.id);
 
@@ -1431,9 +1433,7 @@ function hasilCardHTML(cafe, idx) {
     <div class="col-12 mb-2">
       <div class="card cafe-card locked" data-locked-id="${cafe.id}">
         <div class="row g-0">
-          <div class="col-4">
-            <img src="${img}" style="width:100%;height:100%;object-fit:cover;aspect-ratio:1/1;" alt="Cafe terkunci" loading="lazy">
-          </div>
+          <div class="col-4"><img src="${img}" style="width:100%;height:100%;object-fit:cover;aspect-ratio:1/1;" alt="Cafe terkunci" loading="lazy"></div>
           <div class="col-8">
             <div class="p-2 p-sm-3">
               <h6 class="card-title mb-1" style="font-size:0.85rem;">${idx+1}. ${escapeHtml(cafe.name)}</h6>
@@ -1444,17 +1444,14 @@ function hasilCardHTML(cafe, idx) {
         </div>
         <div class="lock-label">🔒 Tap untuk buka kuis</div>
       </div>
-    </div>
-  `;
+    </div>`;
   }
 
   return `
     <div class="col-12 mb-2">
       <div class="card cafe-card result-card" style="border-left-color:${cafe.color};">
         <div class="row g-0">
-          <div class="col-4">
-            <img src="${img}" style="width:100%;height:100%;object-fit:cover;aspect-ratio:1/1;" alt="${escapeHtml(cafe.name)}" loading="lazy">
-          </div>
+          <div class="col-4"><img src="${img}" style="width:100%;height:100%;object-fit:cover;aspect-ratio:1/1;" alt="${escapeHtml(cafe.name)}" loading="lazy"></div>
           <div class="col-8">
             <div class="p-2 p-sm-3">
               <div class="d-flex justify-content-between align-items-start mb-1 gap-1">
@@ -1472,36 +1469,38 @@ function hasilCardHTML(cafe, idx) {
           </div>
         </div>
       </div>
-    </div>
-  `;
+    </div>`;
 }
 
-function renderHasil() {
+async function renderHasil() {
   const list = getRecommendations();
   const summary = $('#hasilSummary');
   const grid = $('#hasilGrid');
   const moodText = state.filter.mood || 'semua mood';
   const locText  = state.filter.location || 'semua wilayah';
   const facText  = state.filter.facilities.length > 0 ? state.filter.facilities.length + ' fasilitas' : 'tanpa filter';
-  
-  if (!state.isUnlocked) {
-    summary.textContent = `${list.length} cafe mood "${moodText}". 🔒 Isi kuis untuk membuka detail.`;
-  } else {
-    summary.textContent = `${list.length} cafe mood "${moodText}" di ${locText} (${facText}).`;
-  }
 
-  if (list.length === 0) {
-    grid.innerHTML = `<div class="col-12"><div class="empty-state"><i class="bi bi-emoji-frown"></i><p>Coba ubah mood atau lokasi.</p></div></div>`;
-  } else {
-    grid.innerHTML = list.map(hasilCardHTML).join('');
-  }
+  summary.textContent = state.isUnlocked
+    ? `${list.length} cafe mood "${moodText}" di ${locText} (${facText}).`
+    : `${list.length} cafe mood "${moodText}". 🔒 Isi kuis untuk membuka detail.`;
+
+  grid.innerHTML = list.length === 0
+    ? `<div class="col-12"><div class="empty-state"><i class="bi bi-emoji-frown"></i><p>Coba ubah mood atau lokasi.</p></div></div>`
+    : list.map(hasilCardHTML).join('');
+
   $('#hasilRekomendasi').classList.remove('d-none');
   $('#cafeDetailMood').innerHTML = '';
   scrollToEl($('#hasilRekomendasi'));
+
   state.stats.pencarian++;
-  state.history.unshift({ mood: state.filter.mood, location: state.filter.location, facilities: [...state.filter.facilities], time: new Date().toISOString() });
-  storage.saveStats();
-  storage.saveHistory();
+  state.history.unshift({
+    type: 'wizard',
+    mood: state.filter.mood,
+    location: state.filter.location,
+    facilities: [...state.filter.facilities],
+    time: new Date().toISOString()
+  });
+  try { await storage.saveStats(); await storage.saveHistory(); } catch (e) { console.error(e); }
 }
 
 function renderHasilSilent() {
@@ -1524,9 +1523,7 @@ function renderFavorit() {
     <div class="col-12 mb-2">
       <div class="card cafe-card" style="border-left-color:${cafe.color};">
         <div class="row g-0">
-          <div class="col-4">
-            <img src="${img}" style="width:100%;height:100%;object-fit:cover;aspect-ratio:1/1;" alt="${escapeHtml(cafe.name)}" loading="lazy">
-          </div>
+          <div class="col-4"><img src="${img}" style="width:100%;height:100%;object-fit:cover;aspect-ratio:1/1;" alt="${escapeHtml(cafe.name)}" loading="lazy"></div>
           <div class="col-8">
             <div class="p-2">
               <div class="d-flex justify-content-between align-items-start mb-1 gap-1">
@@ -1542,8 +1539,7 @@ function renderFavorit() {
           </div>
         </div>
       </div>
-    </div>
-  `;
+    </div>`;
   }).join('');
 }
 
@@ -1557,14 +1553,14 @@ function renderProfil() {
   $('#statPencarian').textContent = state.stats.pencarian;
   $('#statDilihat').textContent   = state.stats.dilihat;
   $('#statChat').textContent      = state.stats.chat;
-  
+
   const hist = $('#riwayatPencarian');
   if (state.history.length === 0) {
     hist.innerHTML = `<p class="text-secondary small mb-0">Belum ada riwayat pencarian.</p>`;
   } else {
     hist.innerHTML = state.history.slice(0, 5).map(h => {
       const tgl = new Date(h.time).toLocaleString('id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
-      const fas = h.facilities.length ? ` · ${h.facilities.length} fasilitas` : '';
+      const fas = (h.facilities && h.facilities.length) ? ` · ${h.facilities.length} fasilitas` : '';
       return `<div class="border-bottom py-2 small" style="font-size:0.78rem;"><i class="bi bi-search me-1 text-primary"></i><strong>${escapeHtml(h.mood || '-')}</strong> di ${escapeHtml(h.location || 'semua')}${fas}<span class="text-secondary float-end" style="font-size:0.7rem;">${tgl}</span></div>`;
     }).join('');
   }
@@ -1584,17 +1580,17 @@ function renderProfil() {
 }
 
 /* ============================== AKSI USER ============================== */
-function toggleFavorite(cafeId) {
+async function toggleFavorite(cafeId) {
   const id = Number(cafeId);
   if (isCafeLocked(id)) { openSurveyModal(); return; }
   const idx = state.favorites.indexOf(id);
   if (idx === -1) state.favorites.push(id);
   else state.favorites.splice(idx, 1);
-  storage.saveFavorites();
+  try { await storage.saveFavorites(); } catch (e) { console.error(e); }
 
   if (state.currentMoodQuick && !$('#quickResult').classList.contains('d-none')) {
     const currentSlide = sliderState.current;
-    showQuickResult(state.currentMoodQuick);
+    await showQuickResult(state.currentMoodQuick);
     goToSlide(currentSlide);
   }
   if (state.currentPage === 'app-favorit') renderFavorit();
@@ -1602,35 +1598,24 @@ function toggleFavorite(cafeId) {
   if (!$('#hasilRekomendasi').classList.contains('d-none')) renderHasilSilent();
 }
 
-function handleOrder(cafeId, isAdmin = false) {
+async function handleOrder(cafeId, isAdmin = false) {
   const cafe = findCafe(cafeId);
   if (!cafe) return;
   if (isCafeLocked(cafeId)) { openSurveyModal(); return; }
-  
-  // Simpan rekap reservasi ke akun user
+
   const typeStr = isAdmin ? 'Reservasi via Admin' : 'Pesan via Cafe';
-  state.reservations.unshift({ 
-    cafeId: cafe.id, 
-    cafeName: cafe.name, 
-    type: typeStr, 
-    isAdmin: isAdmin, 
-    time: new Date().toISOString() 
+  state.reservations.unshift({
+    cafeId: cafe.id, cafeName: cafe.name, type: typeStr,
+    isAdmin, time: new Date().toISOString()
   });
-  storage.saveReservations();
-  
-  // Update statistik chat
   state.stats.chat++;
-  storage.saveStats();
-  
-  // Refresh profil jika sedang di halaman profil
+  try { await storage.saveReservations(); await storage.saveStats(); } catch (e) { console.error(e); }
+
   if (state.currentPage === 'app-profil') renderProfil();
 
-  let phone = '';
-  let message = '';
-
-  // Template Form Reservasi
   const formReservasi = `\nNama:\nHari & Tanggal:\nJam Kedatangan:\nJumlah Tamu:\nArea Pilihan: Indoor/ Outdoor\nPesanan: pesan disini/ pesan langsung di outlet\nApakah untuk jadwal tersebut slotnya masih tersedia? Terima kasih!`;
 
+  let phone = '', message = '';
   if (isAdmin) {
     phone = CONFIG.whatsappNumber;
     message = `Halo Admin Ngafeeling, saya ingin reservasi/pesan di *${cafe.name}* (${cafe.location}). Mohon dibantu prosesnya ya.${formReservasi}`;
@@ -1638,7 +1623,6 @@ function handleOrder(cafeId, isAdmin = false) {
     phone = cafe.contact.replace(/\D/g, '').replace(/^0/, '62');
     message = `Halo *${cafe.name}*, saya menemukan cafe ini lewat Ngafeeling (mood: ${cafe.mood}) dan ingin melakukan reservasi/pesan.${formReservasi}`;
   }
-
   window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
 }
 
@@ -1682,6 +1666,7 @@ function openSurveyModal() {
 
   new bootstrap.Modal($('#surveyModal')).show();
 }
+
 function handleSurveyClick(el) {
   const group = el.dataset.surveyGroup;
   const value = el.dataset.value;
@@ -1691,14 +1676,17 @@ function handleSurveyClick(el) {
   const filled = state.surveyAnswers.q1 && state.surveyAnswers.q2 && state.surveyAnswers.q3;
   $('#submitSurveyBtn').disabled = !filled;
 }
-function submitSurvey() {
+
+async function submitSurvey() {
   const answers = state.surveyAnswers;
   if (!answers.q1 || !answers.q2 || !answers.q3) return;
 
-  storage.saveSurvey({ ...answers, submittedAt: new Date().toISOString() });
-  storage.saveUnlocked();
-  state.isUnlocked = true;
+  try {
+    await storage.saveSurvey({ ...answers, submittedAt: new Date().toISOString() });
+    await storage.saveUnlocked();
+  } catch (e) { console.error(e); }
 
+  state.isUnlocked = true;
   bootstrap.Modal.getInstance($('#surveyModal')).hide();
   setTimeout(() => { new bootstrap.Modal($('#successModal')).show(); }, 300);
 
@@ -1708,35 +1696,45 @@ function submitSurvey() {
 }
 
 /* ============================== ADMIN ============================== */
-function renderAdmin() {
-  renderAdminDashboard();
-  renderAdminUsers();
-  renderAdminSurvey();
-  renderAdminReservasi();
+function showAdminAlert(msg, type = 'error') {
+  const cls = type === 'error' ? 'alert-error' : 'alert-success';
+  $('#adminAlert').innerHTML = `<div class="${cls} mb-3">${escapeHtml(msg)}</div>`;
+  setTimeout(() => { $('#adminAlert').innerHTML = ''; }, 4000);
 }
 
-function renderAdminDashboard() {
-  const users = storage.loadUsers().filter(u => u.role !== 'admin');
+async function renderAdmin() {
+  await renderAdminDashboard();
+  await renderAdminUsers();
+  await renderAdminSurvey();
+  await renderAdminReservasi();
+}
 
+async function renderAdminDashboard() {
+  const users = (await storage.loadUsers()).filter(u => u.role !== 'admin');
   let totalSearch = 0, totalFav = 0, totalUnlock = 0;
   const activities = [];
 
-  users.forEach(u => {
-    const data = storage.getUserData(u.email);
+  for (const u of users) {
+    const data = await storage.getUserData(u.email);
     totalSearch += data.stats.pencarian || 0;
     totalFav += data.favorites.length;
     if (data.unlocked) totalUnlock++;
 
     data.history.forEach(h => {
       activities.push({
-        name: u.name,
-        email: u.email,
-        type: 'search',
-        detail: `Cari "${h.mood}" di ${h.location}`,
+        name: u.name, email: u.email, type: h.type || 'search',
+        detail: `${h.type === 'quick' ? 'Mood cepat' : 'Cari'}: "${h.mood || '-'}" ${h.location ? 'di ' + h.location : ''}`,
         time: h.time
       });
     });
-  });
+    data.reservations.forEach(r => {
+      activities.push({
+        name: u.name, email: u.email, type: 'order',
+        detail: `${r.type}: ${r.cafeName}`,
+        time: r.time
+      });
+    });
+  }
 
   $('#admTotalUsers').textContent = users.length;
   $('#admTotalSearch').textContent = totalSearch;
@@ -1744,16 +1742,16 @@ function renderAdminDashboard() {
   $('#admTotalUnlock').textContent = totalUnlock;
 
   activities.sort((a, b) => new Date(b.time) - new Date(a.time));
-  const recent = activities.slice(0, 10);
-
+  const recent = activities.slice(0, 15);
   const el = $('#adminRecentActivity');
   if (recent.length === 0) {
     el.innerHTML = `<p class="text-secondary small mb-0">Belum ada aktivitas.</p>`;
   } else {
     el.innerHTML = recent.map(a => {
       const tgl = new Date(a.time).toLocaleString('id-ID', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+      const icon = a.type === 'quick' ? 'lightning-charge' : a.type === 'order' ? 'whatsapp' : 'search';
       return `<div class="border-bottom py-2 small" style="font-size:0.78rem;">
-        <i class="bi bi-search me-1 text-primary"></i>
+        <i class="bi bi-${icon} me-1 text-primary"></i>
         <strong>${escapeHtml(a.name)}</strong> — ${escapeHtml(a.detail)}
         <span class="text-secondary float-end" style="font-size:0.7rem;">${tgl}</span>
       </div>`;
@@ -1761,17 +1759,19 @@ function renderAdminDashboard() {
   }
 }
 
-function renderAdminUsers() {
-  const users = storage.loadUsers().filter(u => u.role !== 'admin');
+async function renderAdminUsers() {
+  const users = (await storage.loadUsers()).filter(u => u.role !== 'admin');
   const container = $('#adminUsersList');
-
   if (users.length === 0) {
-    container.innerHTML = `<div class="card"><div class="card-body text-center text-secondary small py-4">Belum ada user. Tap tombol + untuk membuat akun.</div></div>`;
+    container.innerHTML = `<div class="card"><div class="card-body text-center text-secondary small py-4">Belum ada user.</div></div>`;
     return;
   }
-
-  container.innerHTML = users.map(u => {
-    const data = storage.getUserData(u.email);
+  const rows = [];
+  for (const u of users) {
+    const data = await storage.getUserData(u.email);
+    rows.push({ u, data });
+  }
+  container.innerHTML = rows.map(({ u, data }) => {
     const unlockBadge = data.unlocked
       ? '<span class="badge-unlock">✅ Unlock</span>'
       : '<span class="badge-locked">🔒 Belum</span>';
@@ -1794,28 +1794,22 @@ function renderAdminUsers() {
           <button class="btn btn-outline-primary btn-sm flex-fill" data-admin-action="detail" data-email="${escapeHtml(u.email)}"><i class="bi bi-eye me-1"></i>Detail</button>
           <button class="btn btn-outline-danger btn-sm" data-admin-action="delete" data-email="${escapeHtml(u.email)}"><i class="bi bi-trash"></i></button>
         </div>
-      </div>
-    `;
+      </div>`;
   }).join('');
 }
 
-function renderAdminSurvey() {
-  const users = storage.loadUsers().filter(u => u.role !== 'admin');
+async function renderAdminSurvey() {
+  const users = (await storage.loadUsers()).filter(u => u.role !== 'admin');
   const rows = [];
-
-  users.forEach(u => {
-    const data = storage.getUserData(u.email);
-    if (data.survey) {
-      rows.push({ email: u.email, name: u.name, ...data.survey });
-    }
-  });
-
+  for (const u of users) {
+    const data = await storage.getUserData(u.email);
+    if (data.survey) rows.push({ email: u.email, name: u.name, ...data.survey });
+  }
   const container = $('#adminSurveyList');
   if (rows.length === 0) {
     container.innerHTML = `<div class="card"><div class="card-body text-center text-secondary small py-4">Belum ada user yang mengisi survey.</div></div>`;
     return;
   }
-
   container.innerHTML = rows.map(r => {
     const tgl = r.submittedAt ? new Date(r.submittedAt).toLocaleString('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '-';
     return `
@@ -1828,45 +1822,31 @@ function renderAdminSurvey() {
           <div class="mb-1"><strong>Q3:</strong> ${escapeHtml(r.q3 || '-')}</div>
           <div class="text-secondary" style="font-size:0.7rem;"><i class="bi bi-clock me-1"></i>${tgl}</div>
         </div>
-      </div>
-    `;
+      </div>`;
   }).join('');
 }
 
-function renderAdminReservasi() {
-  const users = storage.loadUsers().filter(u => u.role !== 'admin');
+async function renderAdminReservasi() {
+  const users = (await storage.loadUsers()).filter(u => u.role !== 'admin');
   const resvList = [];
-
-  users.forEach(u => {
-    const data = storage.getUserData(u.email);
+  for (const u of users) {
+    const data = await storage.getUserData(u.email);
     if (data.reservations) {
       data.reservations.forEach(r => {
-        if (r.isAdmin) { // Hanya tampilkan yang via Admin
-          resvList.push({ 
-            userName: u.name, 
-            userEmail: u.email, 
-            cafeName: r.cafeName, 
-            time: r.time,
-            survey: data.survey // Ambil data survey user
-          });
+        if (r.isAdmin) {
+          resvList.push({ userName: u.name, userEmail: u.email, cafeName: r.cafeName, time: r.time, survey: data.survey });
         }
       });
     }
-  });
-
-  // Urutkan dari yang terbaru
+  }
   resvList.sort((a, b) => new Date(b.time) - new Date(a.time));
-
   const container = $('#adminReservasiList');
   if (resvList.length === 0) {
     container.innerHTML = `<div class="card"><div class="card-body text-center text-secondary small py-4">Belum ada user yang reservasi via Admin.</div></div>`;
     return;
   }
-
   container.innerHTML = resvList.map(r => {
     const tgl = new Date(r.time).toLocaleString('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
-    
-    // Tampilkan survey jika ada
     let surveyHtml = '';
     if (r.survey) {
       surveyHtml = `
@@ -1875,10 +1855,8 @@ function renderAdminReservasi() {
           <div class="mb-1"><strong>1.</strong> ${escapeHtml(r.survey.q1 || '-')}</div>
           <div class="mb-1"><strong>2.</strong> ${escapeHtml(r.survey.q2 || '-')}</div>
           <div><strong>3.</strong> ${escapeHtml(r.survey.q3 || '-')}</div>
-        </div>
-      `;
+        </div>`;
     }
-
     return `
       <div class="admin-user-card" style="border-left: 4px solid var(--admin-purple);">
         <div class="d-flex justify-content-between align-items-start mb-1">
@@ -1893,17 +1871,15 @@ function renderAdminReservasi() {
         </div>
         ${surveyHtml}
         <div class="text-secondary mt-2 text-end" style="font-size:0.7rem;"><i class="bi bi-clock me-1"></i>${tgl}</div>
-      </div>
-    `;
+      </div>`;
   }).join('');
 }
 
-function renderUserDetail(email) {
-  const users = storage.loadUsers();
+async function renderUserDetail(email) {
+  const users = await storage.loadUsers();
   const u = users.find(x => x.email === email);
   if (!u) return;
-
-  const data = storage.getUserData(email);
+  const data = await storage.getUserData(email);
   const favCafes = data.favorites.map(findCafe).filter(Boolean);
 
   $('#userDetailContent').innerHTML = `
@@ -1911,26 +1887,22 @@ function renderUserDetail(email) {
       <h5 class="fw-bold mb-1" style="font-size:1rem;">${escapeHtml(u.name)}</h5>
       <p class="text-secondary small mb-0" style="font-size:0.78rem;">${escapeHtml(u.email)}</p>
     </div>
-
     <div class="row row-tight mb-3">
       <div class="col-6 col-md-3"><div class="stat-box"><div class="num">${data.stats.pencarian || 0}</div><div class="label">Cari</div></div></div>
       <div class="col-6 col-md-3"><div class="stat-box"><div class="num">${data.favorites.length}</div><div class="label">Favorit</div></div></div>
       <div class="col-6 col-md-3"><div class="stat-box"><div class="num">${data.stats.dilihat || 0}</div><div class="label">Dilihat</div></div></div>
       <div class="col-6 col-md-3"><div class="stat-box"><div class="num">${data.stats.chat || 0}</div><div class="label">Chat</div></div></div>
     </div>
-
     <div class="mb-3">
       <h6 class="fw-semibold mb-2" style="font-size:0.85rem;">Status</h6>
       ${data.unlocked ? '<span class="badge-unlock">✅ Sudah unlock</span>' : '<span class="badge-locked">🔒 Belum unlock</span>'}
     </div>
-
     <div class="mb-3">
       <h6 class="fw-semibold mb-2" style="font-size:0.85rem;">Favorit (${favCafes.length})</h6>
       ${favCafes.length === 0
         ? '<p class="text-secondary small mb-0">Belum ada favorit.</p>'
         : `<ul class="small mb-0 ps-3">${favCafes.map(c => `<li>${escapeHtml(c.name)} — ${c.location}</li>`).join('')}</ul>`}
     </div>
-
     <div class="mb-3">
       <h6 class="fw-semibold mb-2" style="font-size:0.85rem;">Riwayat Pencarian (${data.history.length})</h6>
       ${data.history.length === 0
@@ -1940,7 +1912,6 @@ function renderUserDetail(email) {
             return `<div class="border-bottom py-1 small" style="font-size:0.75rem;"><i class="bi bi-search me-1 text-primary"></i>${escapeHtml(h.mood || '-')} di ${escapeHtml(h.location || 'semua')}<span class="text-secondary float-end" style="font-size:0.68rem;">${tgl}</span></div>`;
           }).join('')}
     </div>
-
     ${data.survey ? `
     <div class="mb-0">
       <h6 class="fw-semibold mb-2" style="font-size:0.85rem;">Jawaban Survey</h6>
@@ -1949,198 +1920,188 @@ function renderUserDetail(email) {
         <li><strong>Q2:</strong> ${escapeHtml(data.survey.q2)}</li>
         <li><strong>Q3:</strong> ${escapeHtml(data.survey.q3)}</li>
       </ul>
-    </div>` : ''}
-  `;
-
+    </div>` : ''}`;
   new bootstrap.Modal($('#userDetailModal')).show();
 }
 
-function deleteUser(email) {
+async function deleteUser(email) {
   if (!confirm(`Yakin ingin hapus user ${email}?`)) return;
-  const users = storage.loadUsers().filter(u => u.email !== email);
-  storage.saveUsers(users);
-  storage.deleteUserData(email);
-  renderAdminUsers();
-  renderAdminDashboard();
-  renderAdminSurvey();
-  renderAdminReservasi();
+  await FB.deleteDoc(FB.doc(FB.db, 'users', email));
+  await renderAdmin();
   showAdminAlert('User berhasil dihapus.', 'success');
 }
 
-function addUser() {
+async function addUser() {
   const name = $('#newUserName').value.trim();
   const email = $('#newUserEmail').value.trim().toLowerCase();
   const password = $('#newUserPassword').value;
 
-  const showErr = (msg) => {
-    $('#addUserAlert').innerHTML = `<div class="alert-error mb-2">${escapeHtml(msg)}</div>`;
-  };
+  const showErr = (msg) => { $('#addUserAlert').innerHTML = `<div class="alert-error mb-2">${escapeHtml(msg)}</div>`; };
   $('#addUserAlert').innerHTML = '';
 
   if (name.length < 3) return showErr('Nama minimal 3 karakter.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr('Format email tidak valid.');
   if (password.length < 6) return showErr('Password minimal 6 karakter.');
-  if (email === ADMIN_ACCOUNT.email) return showErr('Email ini khusus admin.');
+  if (email === ADMIN_ACCOUNT.email.toLowerCase()) return showErr('Email ini khusus admin.');
 
-  const users = storage.loadUsers();
-  if (users.some(u => u.email === email)) return showErr('Email sudah terdaftar.');
+  const existing = await FB.getDoc(FB.doc(FB.db, 'users', email));
+  if (existing.exists()) return showErr('Email sudah terdaftar.');
 
-  users.push({ name, email, password, role: 'user' });
-  storage.saveUsers(users);
-  storage.deleteUserData(email);
+  await FB.setDoc(FB.doc(FB.db, 'users', email), { name, email, password, role: 'user' });
 
   bootstrap.Modal.getInstance($('#addUserModal')).hide();
   $('#newUserName').value = '';
   $('#newUserEmail').value = '';
   $('#newUserPassword').value = '';
-  renderAdminUsers();
-  renderAdminDashboard();
-  showAdminAlert(`User ${email} berhasil ditambahkan!`, 'success');
+  await renderAdmin();
+  showAdminAlert('User berhasil ditambahkan.', 'success');
 }
 
-function showAdminAlert(msg, type = 'error') {
-  const cls = type === 'error' ? 'alert-error' : 'alert-success';
-  $('#adminAlert').innerHTML = `<div class="${cls} mb-3">${escapeHtml(msg)}</div>`;
-  setTimeout(() => { $('#adminAlert').innerHTML = ''; }, 4000);
-}
-
-function exportCSV() {
-  const users = storage.loadUsers().filter(u => u.role !== 'admin');
-  let csv = 'Email,Nama,Pencarian,Favorit,Dilihat,Chat,Unlock,Q1,Q2,Q3,WaktuSurvey\n';
-
-  users.forEach(u => {
-    const d = storage.getUserData(u.email);
-    const s = d.survey || {};
-    csv += [
-      `"${u.email}"`,
-      `"${u.name}"`,
-      d.stats.pencarian || 0,
-      d.favorites.length,
-      d.stats.dilihat || 0,
-      d.stats.chat || 0,
-      d.unlocked ? 'Ya' : 'Tidak',
-      `"${(s.q1 || '').replace(/"/g, '""')}"`,
-      `"${(s.q2 || '').replace(/"/g, '""')}"`,
-      `"${(s.q3 || '').replace(/"/g, '""')}"`,
-      s.submittedAt || ''
-    ].join(',') + '\n';
+/* ============================== EVENT BINDINGS ============================== */
+document.addEventListener('DOMContentLoaded', () => {
+  // Login
+  $('#formLogin')?.addEventListener('submit', handleLogin);
+  $('[data-auth-tab="admin"]')?.addEventListener('click', () => {
+    $('#loginEmail').value = ADMIN_ACCOUNT.email;
+    $('#loginPassword').value = ADMIN_ACCOUNT.password;
   });
 
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = `ngafeeling_users_${new Date().toISOString().slice(0,10)}.csv`;
-  link.click();
-}
-
-/* ============================== EVENTS ============================== */
-document.addEventListener('click', (e) => {
-  const surveyOpt = e.target.closest('.survey-option');
-  if (surveyOpt) { e.preventDefault(); handleSurveyClick(surveyOpt); return; }
-
-  const t = e.target.closest('[data-nav],[data-cafe-id],[data-favorite-id],[data-order-id],[data-order-admin-id],[data-shortcut-mood],[data-mood-pick],[data-loc-pick],[data-fac-pick],[data-wizard],[data-close-detail],[data-locked-id],[data-admin-tab],[data-admin-action]');
-  if (!t) return;
-
-  if (t.dataset.adminTab) {
-    e.preventDefault();
-    $$('.admin-tab-content').forEach(el => el.classList.add('d-none'));
-    $$('[data-admin-tab]').forEach(b => b.classList.remove('active'));
-    const tab = t.dataset.adminTab;
-    $('#adminTab' + tab.charAt(0).toUpperCase() + tab.slice(1))?.classList.remove('d-none');
-    t.classList.add('active');
-    return;
-  }
-
-  if (t.dataset.adminAction) {
-    e.preventDefault();
-    const email = t.dataset.email;
-    if (t.dataset.adminAction === 'detail') renderUserDetail(email);
-    if (t.dataset.adminAction === 'delete') deleteUser(email);
-    return;
-  }
-
-  if (t.dataset.nav) {
-    e.preventDefault();
-    if (!state.user) { switchPage('app-login'); return; }
-    switchPage(t.dataset.nav);
-    return;
-  }
-  if (t.dataset.shortcutMood) { e.preventDefault(); showQuickResult(t.dataset.shortcutMood); return; }
-  if (t.dataset.favoriteId) { e.preventDefault(); e.stopPropagation(); toggleFavorite(t.dataset.favoriteId); return; }
-  
-  if (t.dataset.orderId) { e.preventDefault(); handleOrder(t.dataset.orderId, false); return; }
-  if (t.dataset.orderAdminId) { e.preventDefault(); handleOrder(t.dataset.orderAdminId, true); return; }
-  
-  if (t.dataset.cafeId) { e.preventDefault(); renderCafeDetail(t.dataset.cafeId, t.dataset.source || 'home'); return; }
-  if (t.dataset.closeDetail) { e.preventDefault(); $(t.dataset.closeDetail).innerHTML = ''; return; }
-  if (t.dataset.lockedId) { e.preventDefault(); openSurveyModal(); return; }
-  if (t.dataset.moodPick) { pickMood(t.dataset.moodPick); return; }
-  if (t.dataset.locPick)  { pickLoc(t.dataset.locPick); return; }
-  if (t.dataset.facPick)  { pickFac(t.dataset.facPick); return; }
-  if (t.dataset.wizard) {
-    e.preventDefault();
-    const a = t.dataset.wizard;
-    if (a === 'next')   nextStep();
-    if (a === 'prev')   prevStep();
-    if (a === 'submit') submitWizard();
-    if (a === 'reset')  resetWizard();
-    return;
-  }
-});
-
-document.addEventListener('click', (e) => {
-  if (e.target.closest('#openSurveyBtn')) { e.preventDefault(); openSurveyModal(); }
-  if (e.target.closest('#submitSurveyBtn')) { e.preventDefault(); submitSurvey(); }
-  if (e.target.closest('#logoutBtn')) { e.preventDefault(); handleLogout(); }
-  if (e.target.closest('#adminLogoutBtn')) { e.preventDefault(); handleLogout(); }
-  if (e.target.closest('#closeQuickResult')) { e.preventDefault(); closeQuickResult(); }
-  if (e.target.closest('#resetDataBtn')) {
-    if (confirm('Yakin ingin reset semua data kamu?')) {
-      storage.resetAll();
-      state.favorites = [];
-      state.history = [];
-      state.reservations = [];
-      state.stats = { pencarian: 0, dilihat: 0, chat: 0 };
-      state.isUnlocked = false;
-      renderProfil();
-      renderShortcutMood();
-      if (state.currentMoodQuick) showQuickResult(state.currentMoodQuick);
-      alert('Data kamu berhasil direset.');
+  // Navigasi
+  document.addEventListener('click', (e) => {
+    const nav = e.target.closest('[data-nav]');
+    if (nav) {
+      e.preventDefault();
+      if (nav.dataset.nav === 'app-home') closeQuickResult();
+      switchPage(nav.dataset.nav);
+      return;
     }
-  }
-  if (e.target.closest('#adminAddUserBtn')) {
+    const shortcut = e.target.closest('[data-shortcut-mood]');
+    if (shortcut) {
+      showQuickResult(shortcut.dataset.shortcutMood);
+      return;
+    }
+    const locked = e.target.closest('[data-locked-id]');
+    if (locked) { openSurveyModal(); return; }
+  });
+
+  // Mood/Wizard
+  document.addEventListener('click', (e) => {
+    const mp = e.target.closest('[data-mood-pick]');
+    if (mp) { pickMood(mp.dataset.moodPick); return; }
+    const lp = e.target.closest('[data-loc-pick]');
+    if (lp) { pickLoc(lp.dataset.locPick); return; }
+    const fp = e.target.closest('[data-fac-pick]');
+    if (fp) { pickFac(fp.dataset.facPick); return; }
+    const wz = e.target.closest('[data-wizard]');
+    if (wz) {
+      const act = wz.dataset.wizard;
+      if (act === 'next') nextStep();
+      else if (act === 'prev') prevStep();
+      else if (act === 'submit') submitWizard();
+      else if (act === 'reset') resetWizard();
+      return;
+    }
+  });
+
+  // Favorite, Detail, Order
+  document.addEventListener('click', (e) => {
+    const fav = e.target.closest('[data-favorite-id]');
+    if (fav) { e.stopPropagation(); toggleFavorite(fav.dataset.favoriteId); return; }
+
+    const order = e.target.closest('[data-order-id]');
+    if (order) { handleOrder(order.dataset.orderId, false); return; }
+
+    const orderAdmin = e.target.closest('[data-order-admin-id]');
+    if (orderAdmin) { handleOrder(orderAdmin.dataset.orderAdminId, true); return; }
+
+    const detail = e.target.closest('[data-cafe-id]');
+    if (detail) { renderCafeDetail(detail.dataset.cafeId, detail.dataset.source || 'home'); return; }
+
+    const closeDet = e.target.closest('[data-close-detail]');
+    if (closeDet) { $(closeDet.dataset.closeDetail).innerHTML = ''; return; }
+  });
+
+  // Close quick result
+  $('#closeQuickResult')?.addEventListener('click', closeQuickResult);
+
+  // Logout
+  $('#logoutBtn')?.addEventListener('click', handleLogout);
+  $('#adminLogoutBtn')?.addEventListener('click', handleLogout);
+
+  // Reset data user
+  $('#resetDataBtn')?.addEventListener('click', async () => {
+    if (!confirm('Yakin reset semua data kamu? Tindakan ini tidak bisa dibatalkan.')) return;
+    try { await storage.resetAll(); } catch (e) { console.error(e); }
+    resetState();
+    await enterApp();
+  });
+
+  // Admin tabs
+  document.addEventListener('click', (e) => {
+    const tab = e.target.closest('[data-admin-tab]');
+    if (tab) {
+      $$('.admin-nav-btn').forEach(b => b.classList.remove('active'));
+      tab.classList.add('active');
+      $$('.admin-tab-content').forEach(c => c.classList.add('d-none'));
+      const name = tab.dataset.adminTab;
+      const cap = name.charAt(0).toUpperCase() + name.slice(1);
+      $(`#adminTab${cap}`)?.classList.remove('d-none');
+      return;
+    }
+  });
+
+  // Admin action (detail user / delete)
+  document.addEventListener('click', (e) => {
+    const act = e.target.closest('[data-admin-action]');
+    if (!act) return;
+    const action = act.dataset.adminAction;
+    const email = act.dataset.email;
+    if (action === 'detail') renderUserDetail(email);
+    else if (action === 'delete') deleteUser(email);
+  });
+
+  // Add user
+  $('#adminAddUserBtn')?.addEventListener('click', () => {
     $('#addUserAlert').innerHTML = '';
+    $('#newUserName').value = '';
+    $('#newUserEmail').value = '';
+    $('#newUserPassword').value = '';
     new bootstrap.Modal($('#addUserModal')).show();
-  }
-  if (e.target.closest('#saveNewUserBtn')) { e.preventDefault(); addUser(); }
-  if (e.target.closest('#adminExportBtn')) { e.preventDefault(); exportCSV(); }
-});
+  });
+  $('#saveNewUserBtn')?.addEventListener('click', addUser);
 
-document.addEventListener('submit', (e) => {
-  if (e.target.id === 'formLogin') { e.preventDefault(); handleLogin(e); }
-});
-
-/* ============================== INIT ============================== */
-function init() {
-  storage.loadUsers();
-
-  const session = storage.loadSession();
-  if (session) {
-    state.user = session;
-    if (session.role === 'admin') {
-      state.isAdmin = true;
-      enterAdmin();
-    } else {
-      enterApp();
+  // Export users (CSV)
+  $('#adminExportBtn')?.addEventListener('click', async () => {
+    const users = await storage.loadUsers();
+    const rows = [['name', 'email', 'role', 'pencarian', 'favorit', 'dilihat', 'chat', 'unlocked']];
+    for (const u of users.filter(x => x.role !== 'admin')) {
+      const d = await storage.getUserData(u.email);
+      rows.push([u.name, u.email, u.role, d.stats.pencarian || 0, d.favorites.length, d.stats.dilihat || 0, d.stats.chat || 0, d.unlocked ? 'ya' : 'tidak']);
     }
-  } else {
-    showAppShell(false);
-    switchPage('app-login');
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'ngafeeling-users.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Survey options
+  $$('.survey-option').forEach(el => el.addEventListener('click', () => handleSurveyClick(el)));
+  $('#submitSurveyBtn')?.addEventListener('click', submitSurvey);
+
+  // Auto-restore session bila refresh
+  const sess = storage.loadSession();
+  if (sess && sess.email) {
+    state.user = { name: sess.name, email: sess.email, role: sess.role || 'user' };
+    if (sess.role === 'admin') { state.isAdmin = true; enterAdmin(); }
+    else { enterApp(); }
   }
-  renderShortcutMood();
-  renderWizard();
-}
-document.addEventListener('DOMContentLoaded', init);
+});
+
+/* Inisialisasi Firebase dulu */
+initFB();
 </script>
 </body>
 </html>
